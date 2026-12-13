@@ -131,7 +131,10 @@ function setupThemeToggle() {
     applyTheme(currentPref);
 }
 
-/* === CAT COMPANION === */
+/* === CAT COMPANION ===
+   The cat itself, its bubble and when it shows come from bredliplaku.com/js/cat-companion.js
+   (shared with the other websites, set up by #cat-companion in index.html); this is what it
+   says here. */
 const catMessages = [
     "Psst. I helped build this site... mostly by sitting on the keyboard.",
     "I've knocked all the pens off the desk. My work here is done.",
@@ -152,7 +155,8 @@ const catMessages = [
     "I see you have a biscuit. I also like biscuits. We should have a chat. 🧐",
     "A sunbeam has appeared 2 metres to my left. I must relocate immediately. This is not a drill.",
     "The sound of a snack packet rustling from another room? I can get there in 2.7 seconds. Olympic-level.",
-    "It is precisely 19:03. Are you aware of the critically low biscuit levels?",
+    // Worked out when it's said, so it is always the time it is.
+    () => `It is precisely ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}. Are you aware of the critically low biscuit levels?`,
     "I'm powered by a complex algorithm of treats and head scratches.",
     "Welcome! Don't mind me, I'm just supervising the human.",
     "If you scroll too fast, I'm going to try and catch your mouse cursor.",
@@ -169,82 +173,7 @@ const catMessages = [
     "Right, that's enough screen time for one day. Where's the telly remote?",
     "Kalofsh një ditë të bukur!"
 ];
-
-function setupCatCompanion() {
-    const cat = document.getElementById('cat-companion');
-    const bubble = document.getElementById('cat-speech-bubble');
-    if (!cat || !bubble) return;
-
-    cat.setAttribute('role', 'button');
-    cat.setAttribute('tabindex', '0');
-    cat.setAttribute('aria-label', 'Cat Companion: Click for a message');
-
-    let bubbleTimeout;
-    let animationTimeout;
-    let lastIndex = -1; // Track the last message to avoid repeats
-
-    const triggerCatInteraction = () => {
-        const chance = 10000;
-        const randomNumber = Math.floor(Math.random() * chance);
-
-        if (randomNumber === 0) {
-            window.open('https://youtu.be/dQw4w9WgXcQ', '_blank', 'noopener');
-            return;
-        }
-
-        let randomIndex;
-        do {
-            randomIndex = Math.floor(Math.random() * catMessages.length);
-        } while (randomIndex === lastIndex && catMessages.length > 1);
-        lastIndex = randomIndex;
-
-        // Always restart the auto-hide timer. A timer left over from a bubble that
-        // was dismissed early would otherwise close this one before its time.
-        clearTimeout(bubbleTimeout);
-        bubbleTimeout = setTimeout(hideBubble, 6000);
-
-        if (bubble.classList.contains('visible')) {
-            // Already open: swap text immediately.
-            bubble.textContent = catMessages[randomIndex];
-        } else {
-            clearTimeout(animationTimeout);
-
-            animationTimeout = setTimeout(() => {
-                bubble.textContent = catMessages[randomIndex];
-                bubble.classList.add('visible');
-            }, 50);
-        }
-    };
-
-    const hideBubble = () => {
-        clearTimeout(bubbleTimeout);
-        clearTimeout(animationTimeout);
-        bubble.classList.remove('visible');
-    };
-
-    cat.addEventListener('click', (event) => {
-        event.stopPropagation();
-        triggerCatInteraction();
-    });
-
-    cat.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            event.stopPropagation();
-            triggerCatInteraction();
-        }
-    });
-
-    document.addEventListener('click', (event) => {
-        if (bubble.classList.contains('visible') && !cat.contains(event.target)) {
-            hideBubble();
-        }
-    });
-
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') hideBubble();
-    });
-}
+window.CatCompanion?.configure({ messages: catMessages });
 
 /* === COPYRIGHT YEARS === */
 // Shows "2026" in the first year and "2026–<this year>" after that.
@@ -260,14 +189,9 @@ function updateYear() {
 document.addEventListener('DOMContentLoaded', function () {
     updateYear();
     setupThemeToggle();
-    setupCatCompanion();
 
     // Re-check whenever a group changes size: window resizes, but also late web
     // font and icon loads, which can change how the buttons wrap.
     const groupObserver = new ResizeObserver(updateButtonGroupRadii);
     document.querySelectorAll('.button-group').forEach(group => groupObserver.observe(group));
-
-    // The cat is hidden until this class is added, so it slides in once the page is ready.
-    const cat = document.getElementById('cat-companion');
-    if (cat) cat.classList.add('visible');
 });

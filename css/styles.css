@@ -312,90 +312,7 @@ body {
     text-wrap: balance;
 }
 
-/* === CAT COMPANION === */
-/* Hidden until scripts.js adds .visible. visibility (flipped after the exit
-   animation) keeps the hidden cat out of the keyboard tab order. */
-#cat-companion {
-    position: fixed;
-    right: 20px;
-    bottom: env(safe-area-inset-bottom, 0);
-    z-index: 1000;
-    cursor: pointer;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(100%);
-    pointer-events: none;
-    transform-origin: bottom center;
-    transition: transform 0.6s cubic-bezier(.34, 1.56, .64, 1), opacity 0.4s ease, visibility 0s linear 0.6s;
-}
-
-#cat-companion.visible {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-    pointer-events: auto;
-    transition-delay: 0s;
-}
-
-#cat-image {
-    width: 150px;
-    height: auto;
-    filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.15));
-}
-
-#cat-speech-bubble {
-    position: absolute;
-    bottom: 136px;
-    right: 0;
-    width: 200px;
-    padding: 15px;
-    border: 1px solid #e0e0e0;
-    border-radius: 16px;
-    background: var(--card-background);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-    font-size: 0.9em;
-    font-weight: 500;
-    -webkit-hyphens: auto;
-    hyphens: auto;
-    opacity: 0;
-    transform: translateY(10px) scale(0.9);
-    pointer-events: none;
-    transition: all 0.2s cubic-bezier(.68, -.55, .265, 1.55);
-}
-
-#cat-speech-bubble::after {
-    content: '';
-    position: absolute;
-    bottom: -8px;
-    right: 44px;
-    width: 14px;
-    height: 14px;
-    background: var(--card-background);
-    border-right: 1px solid #e0e0e0;
-    border-bottom: 1px solid #e0e0e0;
-    transform: rotate(45deg);
-}
-
-#cat-speech-bubble.visible {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-}
-
 /* === RESPONSIVE === */
-/* Narrower screens lack the side margin the cat sits in, so it shrinks away.
-   Includes .visible so this beats the rule above. */
-@media (max-width: 1000px) {
-
-    #cat-companion,
-    #cat-companion.visible {
-        transform: translateY(120%) scale(0.5);
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-        transition-delay: 0s, 0s, 0.6s;
-    }
-}
-
 @media (max-width: 600px) {
     .page-wrapper {
         padding: 30px 16px;
@@ -498,21 +415,8 @@ html[data-theme="dark"] .footer {
     color: var(--dark-text-muted);
 }
 
-html[data-theme="dark"] #cat-speech-bubble {
-    background: var(--dark-surface);
-    color: var(--dark-text);
-    border-color: var(--dark-border);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
 
-html[data-theme="dark"] #cat-speech-bubble::after {
-    background: var(--dark-surface);
-    border-color: var(--dark-border);
-}
 
-html[data-theme="dark"] #cat-image {
-    filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.4));
-}
 
 /* ============================== */
 /*    DARK THEME — AUTO (SYSTEM)  */
@@ -591,21 +495,8 @@ html[data-theme="dark"] #cat-image {
         color: var(--dark-text-muted);
     }
 
-    html:not([data-theme="light"]) #cat-speech-bubble {
-        background: var(--dark-surface);
-        color: var(--dark-text);
-        border-color: var(--dark-border);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    }
 
-    html:not([data-theme="light"]) #cat-speech-bubble::after {
-        background: var(--dark-surface);
-        border-color: var(--dark-border);
-    }
 
-    html:not([data-theme="light"]) #cat-image {
-        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.4));
-    }
 }
 
 /* Explicit light override */

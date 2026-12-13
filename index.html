@@ -55,7 +55,8 @@
 
     <link rel="stylesheet" href="/css/styles.css">
 
-    <script src="/js/cat-mascot.js" defer></script>
+    <!-- The cat companion, shared with the other websites; its one copy is on bredliplaku.com. -->
+    <script src="https://bredliplaku.com/js/cat-companion.js" defer></script>
     <script src="/js/scripts.js" defer></script>
     <script src="https://kit.fontawesome.com/4dd5c549ad.js" crossorigin="anonymous"></script>
 </head>
@@ -102,10 +103,9 @@
                 data-start="2026">2026</span> Eriselda Goga. All Rights Reserved.</p>
     </footer>
 
-    <div id="cat-companion">
-        <div id="cat-speech-bubble" aria-live="polite"></div>
-        <div id="cat-image" data-cat-mascot></div>
-    </div>
+    <!-- The cat companion: where it sits and when it shows are set here (see the top of
+         bredliplaku.com/js/cat-companion.js); what it says is in js/scripts.js. -->
+    <div id="cat-companion" data-style="vector"></div>
 </body>
 
 </html>

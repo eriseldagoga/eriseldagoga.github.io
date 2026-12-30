@@ -57,25 +57,16 @@ function setupThemeToggle() {
     const button = document.getElementById('theme-toggle');
     if (!button) return;
 
-    const icons = { auto: 'fa-solid fa-circle-half-stroke', light: 'fa-regular fa-sun', dark: 'fa-regular fa-moon' };
+    const themes = ['auto', 'light', 'dark'];
     const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
     const stored = storage.get(KEY);
-    let currentPref = Object.hasOwn(icons, stored) ? stored : 'auto';
-
-    // The Font Awesome kit swaps each <i> for an <svg> and doesn't re-render when
-    // the class changes, so replace the icon and let the kit convert the new one.
-    const swapIcon = (newClasses) => {
-        const i = document.createElement('i');
-        i.className = newClasses;
-        i.setAttribute('aria-hidden', 'true');
-        button.replaceChildren(i);
-    };
+    let currentPref = themes.includes(stored) ? stored : 'auto';
 
     const applyTheme = (theme) => {
         currentPref = theme;
         document.documentElement.setAttribute('data-theme', theme);
         storage.set(KEY, theme);
-        swapIcon(icons[theme]);
+        document.querySelector('#theme-toggle-icon use')?.setAttribute('href', `#i-theme-${theme}`);
         const label = theme.charAt(0).toUpperCase() + theme.slice(1);
         button.setAttribute('aria-label', `Theme: ${label}`);
         button.title = `Theme: ${label}`;
@@ -104,7 +95,12 @@ function setupThemeToggle() {
                 newPref = 'auto';
             }
         }
-        applyTheme(newPref);
+        // One theme fades into the other, where the browser can do that.
+        if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.startViewTransition(() => applyTheme(newPref)).ready.catch(() => { });
+        } else {
+            applyTheme(newPref);
+        }
     });
 
     systemDark.addEventListener('change', () => {
@@ -118,7 +114,7 @@ function setupThemeToggle() {
     // /teaching/ shares the same key, so it counts as "elsewhere" too.
     const syncFromStorage = () => {
         const pref = storage.get(KEY);
-        const next = Object.hasOwn(icons, pref) ? pref : 'auto';
+        const next = themes.includes(pref) ? pref : 'auto';
         if (next !== currentPref) applyTheme(next);
     };
     window.addEventListener('storage', (event) => {
@@ -141,7 +137,7 @@ const catMessages = [
     "I'm not sleeping, I'm compiling. It's a very complex process.",
     "The box this computer came in was far more interesting than the computer itself.",
     "Oh, were you using this piece of paper? It looked like it desperately needed to be on the floor.",
-    "I've conducted extensive stress tests on that chair you're sitting in. It's... adequate.",
+    "I've proved that your chair is mine. The proof is trivial and is left to the human.",
     "Some call it mischief, I call it 'unsolicited quality assurance testing'.",
     "That houseplant looked at me funny. It had to go.",
     "My human thinks they're in charge. It's quite adorable, isn't it?",
@@ -149,8 +145,8 @@ const catMessages = [
     "I have a doctorate in Napping from the University of Sunbeams. What's your excuse?",
     "My schedule today: 10:00 nap, 11:00 pre-lunch nap, 12:00 lunch, 14:00 post-lunch nap...",
     "I'm not ignoring you, I'm simply in energy-saving mode.",
-    "Of course, I understand thermodynamics. A lap is warm (ΔQ > 0), the floor is not.",
-    "The human went to university; I mastered structural engineering by finding the single weakest point of a cardboard box.",
+    "Of course I understand the heat equation. A lap is a source, the floor is not.",
+    "The human went to university; I mastered topology by fitting into a box that is smaller than me.",
     "My food bowl is only 98% full. I consider this a catastrophic failure of service.",
     "I see you have a biscuit. I also like biscuits. We should have a chat. 🧐",
     "A sunbeam has appeared 2 metres to my left. I must relocate immediately. This is not a drill.",
@@ -171,6 +167,10 @@ const catMessages = [
     "They say curiosity killed the cat, but satisfaction brought it back. That's why I get nine lives. 😉",
     "The human's typing is so loud. It's putting me off my afternoon slumber.",
     "Right, that's enough screen time for one day. Where's the telly remote?",
+    "See that sheet down there? It's solving an equation. Click on it. I tested it by dropping a pen.",
+    "I nap on a closed interval. It includes both endpoints.",
+    "I always land on my feet. It's called stability.",
+    "A cat in a box is a boundary value problem. I am the solution, and I am unique.",
     "Kalofsh një ditë të bukur!"
 ];
 window.CatCompanion?.configure({ messages: catMessages });
@@ -190,8 +190,8 @@ document.addEventListener('DOMContentLoaded', function () {
     updateYear();
     setupThemeToggle();
 
-    // Re-check whenever a group changes size: window resizes, but also late web
-    // font and icon loads, which can change how the buttons wrap.
+    // Re-check whenever a group changes size: window resizes, but also a late web
+    // font, which can change how the buttons wrap.
     const groupObserver = new ResizeObserver(updateButtonGroupRadii);
     document.querySelectorAll('.button-group').forEach(group => groupObserver.observe(group));
 });

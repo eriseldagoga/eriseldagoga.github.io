@@ -33,12 +33,15 @@
 
     <!-- These pages are fetched while the pointer is on their link, and open at once. -->
     <script type="speculationrules">
-        { "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
+        { "prefetch": [{ "where": { "href_matches": ["/*", "https://syllabase.al/*"] }, "eagerness": "moderate" }] }
     </script>
 
     <!-- Instant theme application to prevent flash -->
     <script>
         (function () {
+            document.documentElement.classList.add('js');
+            // The groups that were closed the last time (setupDrawers in js/scripts.js)
+            try { document.documentElement.dataset.closed = localStorage.getItem('closed-groups') || ''; } catch { }
             let theme = 'auto';
             try { theme = localStorage.getItem('theme-preference') || 'auto'; } catch { }
             if (theme === 'light' || theme === 'dark') {
@@ -78,7 +81,7 @@
         <symbol id="i-theme-dark" viewBox="0 0 512 512"><path d="M239.3 48.7c-107.1 8.5-191.3 98.1-191.3 207.3 0 114.9 93.1 208 208 208 33.3 0 64.7-7.8 92.6-21.7-103.4-23.4-180.6-115.8-180.6-226.3 0-65.8 27.4-125.1 71.3-167.3zM0 256c0-141.4 114.6-256 256-256 19.4 0 38.4 2.2 56.7 6.3 9.9 2.2 17.3 10.5 18.5 20.5s-4 19.8-13.1 24.4c-60.6 30.2-102.1 92.7-102.1 164.8 0 101.6 82.4 184 184 184 5 0 9.9-.2 14.8-.6 10.1-.8 19.6 4.8 23.8 14.1s2 20.1-5.3 27.1C387.3 484.8 324.8 512 256 512 114.6 512 0 397.4 0 256z"/></symbol>
     </svg>
 
-    <main class="page-wrapper">
+    <main class="page-wrapper home">
         <div class="profile-section">
             <img src="/miscellaneous/profile.webp" class="profile-photo" data-holiday-decor alt="Eriselda Goga" width="130" height="130"
                 fetchpriority="high">
@@ -100,15 +103,27 @@
             </div>
         </div>
 
+        <!-- The title closes its group and opens it again, and that is remembered. A mouse on a
+             button puts its note in the title's place; where nothing can point (a phone), one line under
+             the title says it (.about). -->
         <div class="button-groups">
-            <div class="button-group">
+            <section class="button-set" data-group="teaching" aria-labelledby="teaching-title">
+            <h2 class="group-title" id="teaching-title"><button type="button" class="drawer-toggle" aria-expanded="true" aria-controls="teaching">Teaching<svg class="chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="M2 2 6 6 10 2"/></svg></button></h2>
+            <div class="drawer" id="teaching"><div><p class="about">Materials, timetable and quizzes</p><div class="button-group">
                 <a href="/teaching/">
-                    <div class="group-btn"><img class="site-icon" src="https://syllabase.al/favicon/favicon.svg" width="22" height="22" alt=""> Teaching</div>
+                    <div class="group-btn"><img class="site-icon" src="https://syllabase.al/favicon/favicon.svg" width="22" height="22" alt=""> Courses</div>
+                    <span class="note">Course materials and timetable</span>
                 </a>
                 <a href="/attendance/">
                     <div class="group-btn"><img class="site-icon" src="https://bredliplaku.com/stando/favicon/favicon.svg" width="22" height="22" alt=""> Attendance</div>
+                    <span class="note">Attendance with a tap</span>
                 </a>
-            </div>
+                <a href="https://syllabase.al/exam/">
+                    <div class="group-btn"><img class="site-icon" src="https://syllabase.al/favicon/exam/favicon.svg" width="22" height="22" alt=""> Exams</div>
+                    <span class="note">Course exams and quizzes</span>
+                </a>
+            </div></div></div>
+            </section>
         </div>
     </main>
 

@@ -99,7 +99,8 @@ body {
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-    min-height: 100dvh;
+    /* svh, not dvh: that one changes while the bars of a phone slide away, and moves the page. */
+    min-height: 100svh;
     background: var(--bg-color);
 }
 
@@ -336,6 +337,181 @@ body {
     outline-offset: 2px;
 }
 
+/* === A GROUP ===
+   Its title is a button that closes it and opens it again (setupDrawers in js/scripts.js). */
+.button-set {
+    position: relative;
+}
+
+.button-set .button-group {
+    width: min(100%, 420px);
+}
+
+.button-set .group-btn {
+    padding-inline: 4px;
+}
+
+/* A phone: as wide as their words, with the same air round each */
+@media (max-width: 600px) {
+    .button-set .button-group a {
+        flex-basis: auto;
+    }
+}
+
+/* The narrowest phones */
+@media (max-width: 345px) {
+    .button-set .group-btn {
+        gap: 5px;
+        font-size: 0.8em;
+    }
+}
+
+.home {
+    transition: padding-top 0.32s cubic-bezier(.3, .8, .3, 1);
+}
+
+.home .profile-section {
+    margin-bottom: 18px;
+}
+
+.group-title,
+.note {
+    margin: 0;
+    font-size: 0.8em;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: center;
+    color: #6b6b6b;
+}
+
+.group-title {
+    margin-bottom: 10px; /* for the snow on the buttons */
+    transition: opacity 0.18s ease, margin 0.32s cubic-bezier(.3, .8, .3, 1);
+}
+
+.drawer-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: -12px 0;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 20px;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.drawer-toggle:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -8px;
+}
+
+@media (hover: hover) {
+    .drawer-toggle:hover {
+        color: var(--primary-color);
+    }
+}
+
+.chevron {
+    width: 10px;
+    height: 7px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: rotate(180deg);
+    transition: transform 0.3s ease;
+}
+
+html:not(.js) .chevron {
+    display: none;
+}
+
+.drawer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.32s cubic-bezier(.3, .8, .3, 1), opacity 0.25s ease, visibility 0s;
+}
+
+.drawer > * {
+    min-height: 0;
+}
+
+/* The names of the closed ones stand on <html> before anything is drawn. */
+[data-closed~="teaching"] [data-group="teaching"] {
+    .drawer {
+        grid-template-rows: 0fr;
+        opacity: 0;
+        visibility: hidden;
+        transition-delay: 0s, 0s, 0.32s;
+    }
+
+    .drawer > * {
+        overflow: hidden;
+    }
+
+    .group-title {
+        margin-bottom: 0;
+    }
+
+    .chevron {
+        transform: none;
+    }
+}
+
+.at-once .drawer,
+.at-once .group-title {
+    transition: none !important;
+}
+
+/* What a button is: a mouse on it (or the keyboard) puts its note in the title's place. */
+.note {
+    position: absolute;
+    inset: 0 0 auto;
+    color: #333;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .button-set:has(a:hover) .group-title,
+    .button-set:not(:hover):has(a:focus-visible) .group-title {
+        opacity: 0;
+    }
+
+    .button-set a:hover .note,
+    .button-set:not(:hover) a:focus-visible .note {
+        opacity: 1;
+    }
+}
+
+/* A finger cannot point: there one quiet line under the title says what the buttons are. */
+.about {
+    display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+    .about {
+        display: block;
+        margin: 0 0 9px;
+        font-size: 0.75em;
+        line-height: 16px;
+        text-align: center;
+        text-wrap: balance;
+        color: #6b6b6b;
+    }
+
+    .group-title {
+        margin-bottom: 0;
+    }
+}
+
 /* === THE WAVE ===
    js/waves.js, in the free space between the links and the footer: it says where that is */
 .waves {
@@ -453,6 +629,10 @@ body {
     .profile-section {
         margin-bottom: 34px;
     }
+
+    .home .profile-section {
+        margin-bottom: 12px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -545,6 +725,20 @@ html[data-theme="dark"] .footer {
     color: var(--dark-text-muted);
 }
 
+html[data-theme="dark"] :is(.group-title, .about) {
+    color: var(--dark-text-muted);
+}
+
+html[data-theme="dark"] .note {
+    color: var(--dark-text);
+}
+
+@media (hover: hover) {
+    html[data-theme="dark"] .drawer-toggle:hover {
+        color: var(--dark-accent);
+    }
+}
+
 
 
 
@@ -627,6 +821,20 @@ html[data-theme="dark"] .footer {
 
     html:not([data-theme="light"]) .footer {
         color: var(--dark-text-muted);
+    }
+
+    html:not([data-theme="light"]) :is(.group-title, .about) {
+        color: var(--dark-text-muted);
+    }
+
+    html:not([data-theme="light"]) .note {
+        color: var(--dark-text);
+    }
+
+    @media (hover: hover) {
+        html:not([data-theme="light"]) .drawer-toggle:hover {
+            color: var(--dark-accent);
+        }
     }
 
 

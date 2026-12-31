@@ -186,10 +186,66 @@ function updateYear() {
     el.textContent = year > start ? `${start}–${year}` : String(start);
 }
 
+/* === GROUPS ===
+   The title of a group closes it and opens it again. It is open at first, and the page
+   opens as it was left: the script in <head> reads the names of the closed ones.
+   The page is centred when it opens; after that a title stays where it was pressed, so
+   that it can be pressed again, and what is above it moves only if there is no room left. */
+function setupDrawers() {
+    const page = document.documentElement, main = document.querySelector('.home');
+    if (!main) return;
+    const top = () => main.firstElementChild.getBoundingClientRect().top - main.getBoundingClientRect().top;
+    const set = (names) => { page.dataset.closed = names; };
+    // From the top of the page to its first thing: as it is now, less what will not fit
+    const hold = (before, after) => {
+        const at = top();
+        Object.assign(main.style, { justifyContent: 'flex-start', paddingTop: `${at}px`, transition: 'none' });
+        page.classList.add('at-once');
+        set(after);
+        const over = Math.max(0, page.scrollHeight - page.clientHeight);
+        main.style.paddingTop = '';
+        const least = parseFloat(getComputedStyle(main).paddingTop);
+        main.style.paddingTop = `${at}px`;
+        set(before);
+        page.getBoundingClientRect();
+        page.classList.remove('at-once');
+        main.style.transition = '';
+        page.getBoundingClientRect();
+        main.style.paddingTop = `${Math.max(Math.min(least, at), at - over)}px`;
+        set(after);
+    };
+    let wide = window.innerWidth;
+    window.addEventListener('resize', () => {
+        if (window.innerWidth === wide) return; // only a phone's bars
+        wide = window.innerWidth;
+        main.style.justifyContent = main.style.paddingTop = '';
+    });
+    const closed = new Set((page.dataset.closed || '').split(' ').filter(Boolean));
+    // The second half of a double click on a title is not for the link that has come under it
+    let pressed = -1e4;
+    main.addEventListener('click', (e) => {
+        if (e.target.closest('.drawer-toggle')) pressed = e.timeStamp;
+        else if (e.detail > 1 && e.timeStamp - pressed < 500) e.preventDefault();
+    }, true);
+    document.querySelectorAll('.drawer-toggle').forEach((button) => {
+        const name = button.closest('[data-group]').dataset.group;
+        const tell = () => button.setAttribute('aria-expanded', String(!closed.has(name)));
+        button.addEventListener('click', () => {
+            const before = page.dataset.closed;
+            if (!closed.delete(name)) closed.add(name);
+            hold(before, [...closed].join(' '));
+            storage.set('closed-groups', page.dataset.closed);
+            tell();
+        });
+        tell();
+    });
+}
+
 /* === INIT === */
 document.addEventListener('DOMContentLoaded', function () {
     updateYear();
     setupThemeToggle();
+    setupDrawers();
 
     // Re-check whenever a group changes size: window resizes, but also a late web
     // font, which can change how the buttons wrap.

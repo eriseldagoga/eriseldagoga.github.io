@@ -29,29 +29,43 @@
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     const dark = window.matchMedia('(prefers-color-scheme: dark)');
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const eye = window.visualViewport;                  // what a visitor who zooms with two fingers sees
 
     /* === THE SPACE === */
     const CELL = 3;                                     // px between two places where the fields are known
-    let W = 0, H = 0, top = 0, dpr = 1;                 // px: the canvas, and where on the page it begins
+    let W = 0, H = 0, top = 0;                          // px: the canvas, and where on the page it begins
+    let sharp = 0;                                      // dots of the canvas in a px
     let high = 0, long = 0, c = 0;                      // px: how high the wave is, how long; px in a second: how fast
     let E = new Float32Array(0), M = E;                 // what the visitor did to the electric and to the magnetic field
     let age = 0;
 
     function measure() {
         const over = [...document.querySelectorAll('.button-groups, .profile-section')].pop(), under = document.querySelector('.footer-tools') || document.querySelector('.footer');
-        const from = (over ? over.getBoundingClientRect().bottom : 0) + window.scrollY, to = (under ? under.getBoundingClientRect().top : window.innerHeight) + window.scrollY;
-        const wide = document.documentElement.clientWidth, tall = Math.max(0, Math.round(to - from)), sharp = Math.min(2, window.devicePixelRatio || 1);
-        if (wide === W && tall === H && top === Math.round(from) && sharp === dpr) return;
+        const page = document.documentElement, start = page.getBoundingClientRect().top;
+        const from = over ? over.getBoundingClientRect().bottom - start : 0, to = under ? under.getBoundingClientRect().top - start : page.clientHeight;
+        const wide = page.clientWidth, tall = Math.max(0, Math.round(to - from));
+        if (wide === W && tall === H && top === Math.round(from)) return sharpen();
         if (wide !== W) { E = new Float32Array(Math.ceil(wide / CELL) + 1); M = new Float32Array(E.length); }
-        W = wide; H = tall; top = Math.round(from); dpr = sharp;
+        W = wide; H = tall; top = Math.round(from);
         high = Math.min(H * 0.34, W * 0.12, 88);
         long = clamp(W * 0.2, 170, 330);
         c = long / 5.5;
         box.style.top = `${top}px`;
         box.style.height = `${H}px`;
-        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
         canvas.style.height = `${H}px`;
-        draw();
+        sharp = 0;
+        sharpen();
+    }
+
+    // As many dots as the screen has for it, also when it is zoomed in: a canvas is not drawn again by the
+    // browser then, only enlarged. It ends where a phone would run out of memory.
+    function sharpen() {
+        const dots = window.devicePixelRatio || 1, most = Math.min((W < 1000 ? 4096 : 8192) / W, Math.sqrt(16e6 / (W * Math.max(1, H))));
+        const want = Math.max(dots, Math.min(most, dots * (eye?.scale || 1)));
+        if (Math.abs(want - sharp) < 0.02 * want) return;
+        sharp = want;
+        canvas.width = Math.round(W * sharp); canvas.height = Math.round(H * sharp);
+        draw();                                         // now: it is empty after this
     }
 
     /* === THE EQUATION === */
@@ -74,9 +88,10 @@
     /* === THE PICTURE === */
     function draw() {
         const set = document.documentElement.dataset.theme, C = COLOURS[set === 'dark' || (set !== 'light' && dark.matches) ? 'dark' : 'light'];
-        g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        g.clearRect(0, 0, W, H);
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.clearRect(0, 0, canvas.width, canvas.height);
         if (high < 5) return;
+        g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
         const mid = Math.round(H / 2) + 0.5, k = 2 * Math.PI / long, wave = x => Math.sin(k * (x - c * age));
         const at = (F, x) => { const m = clamp(x / CELL, 0, F.length - 1), i = Math.min(F.length - 2, Math.floor(m)); return F[i] + (F[i + 1] - F[i]) * (m - i); };
         const within = v => Math.abs(v) <= 1 ? v : Math.sign(v) * (1 + 0.38 * Math.tanh((Math.abs(v) - 1) / 0.38)); // never out of its space
@@ -135,6 +150,7 @@
     /* === THE VISITOR === */
     let py = 0, pt = -1;
     window.addEventListener('pointermove', (e) => { // through the wave: it goes along
+        if (e.pointerType === 'touch') return;          // a finger scrolls the page
         const y = e.pageY - top - H / 2, moved = pt >= 0 && e.timeStamp - pt < 100 ? y - py : 0;
         py = y; pt = e.timeStamp;
         if (!calm.matches && high && Math.abs(y) < high * 1.3) lift(e.pageX, long * 0.1, clamp(-moved / high, -0.3, 0.3) * 0.5);
@@ -149,8 +165,13 @@
     /* === THE PAGE === */
     measure();
     go();
-    new ResizeObserver(measure).observe(document.body);
+    const sizes = new ResizeObserver(measure), links = document.querySelector('.button-groups');
+    sizes.observe(document.body);
+    if (links) sizes.observe(links);                    // its group closes and opens
+    document.querySelector('main')?.addEventListener('transitionend', measure);
     window.addEventListener('resize', measure);
+    let zoomed;
+    eye?.addEventListener('resize', () => { clearTimeout(zoomed); zoomed = setTimeout(sharpen, 120); }); // when the fingers rest
     document.fonts.ready.then(measure);
     window.addEventListener('load', measure);
     new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

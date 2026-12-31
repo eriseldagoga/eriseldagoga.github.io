@@ -39,9 +39,6 @@
     <!-- Instant theme application to prevent flash -->
     <script>
         (function () {
-            document.documentElement.classList.add('js');
-            // The groups that were closed the last time (setupDrawers in js/scripts.js)
-            try { document.documentElement.dataset.closed = localStorage.getItem('closed-groups') || ''; } catch { }
             let theme = 'auto';
             try { theme = localStorage.getItem('theme-preference') || 'auto'; } catch { }
             if (theme === 'light' || theme === 'dark') {
@@ -64,8 +61,9 @@
          bredliplaku.com. -->
     <script src="https://bredliplaku.com/js/holidays.js" defer fetchpriority="low"></script>
     <script src="https://bredliplaku.com/js/cat-companion.js" defer fetchpriority="low"></script>
+    <script src="https://bredliplaku.com/js/deck.js" defer></script>
     <script src="/js/scripts.js" defer></script>
-    <script src="/js/waves.js" defer fetchpriority="low"></script>
+    <script src="/js/sea.js" defer fetchpriority="low"></script>
 </head>
 
 <body>
@@ -73,7 +71,7 @@
          Font Awesome Free 7.3.1, https://fontawesome.com/license/free (CC BY 4.0). -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <symbol id="i-linkedin" viewBox="0 0 448 512"><path d="M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-320c0-35.3-28.7-64-64-64L64 32zm5 170.2l66.5 0 0 213.8-66.5 0 0-213.8zm71.7-67.7a38.5 38.5 0 1 1 -77 0 38.5 38.5 0 1 1 77 0zM317.9 416l0-104c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9l0 105.8-66.4 0 0-213.8 63.7 0 0 29.2 .9 0c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9l0 117.2-66.4 0z"/></symbol>
-        <symbol id="i-scholar" viewBox="0 0 512 512"><path d="M390.9 298.5s0 .1 .1 .1c9.2 19.4 14.4 41.1 14.4 64-.1 82.5-66.9 149.4-149.4 149.4S106.7 445.1 106.7 362.7c0-22.9 5.2-44.6 14.4-64 1.7-3.6 3.6-7.2 5.6-10.7 4.4-7.6 9.4-14.7 15-21.3 27.4-32.6 68.5-53.3 114.4-53.3 33.6 0 64.6 11.1 89.6 29.9 9.1 6.9 17.4 14.7 24.8 23.5 5.6 6.6 10.6 13.8 15 21.3 2 3.4 3.8 7 5.5 10.5l-.1-.1zm26.4-18.8c-30.1-58.4-91-98.4-161.3-98.4s-131.2 40-161.3 98.4l-94.7-77 256-202.7 256 202.7-94.7 77.1 0-.1z"/></symbol>
+        <symbol id="i-orcid" viewBox="0 0 512 512"><path d="M294.7 188.2l-45.9 0 0 153.8 47.5 0c67.6 0 83.1-51.3 83.1-76.9 0-41.6-26.5-76.9-84.7-76.9zM256 8a248 248 0 1 0 0 496 248 248 0 1 0 0-496zM175.2 368.8l-29.8 0 0-207.5 29.8 0 0 207.5zM160.3 98.5a19.6 19.6 0 1 1 0 39.2 19.6 19.6 0 1 1 0-39.2zM300 369l-81 0 0-207.7 80.6 0c76.7 0 110.4 54.8 110.4 103.9 0 53.3-41.7 103.9-110 103.9z"/></symbol>
         <symbol id="i-github" viewBox="0 0 512 512"><path d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5l0 52C323 491.5 335.5 500 350.5 494 441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5l0-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21z"/></symbol>
         <symbol id="i-envelope" viewBox="0 0 512 512"><path d="M48 64c-26.5 0-48 21.5-48 48 0 15.1 7.1 29.3 19.2 38.4l208 156c17.1 12.8 40.5 12.8 57.6 0l208-156c12.1-9.1 19.2-23.3 19.2-38.4 0-26.5-21.5-48-48-48L48 64zM0 196L0 384c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-188-198.4 148.8c-34.1 25.6-81.1 25.6-115.2 0L0 196z"/></symbol>
         <symbol id="i-theme-auto" viewBox="0 0 512 512"><path d="M448 256c0-106-86-192-192-192l0 384c106 0 192-86 192-192zM0 256a256 256 0 1 1 512 0 256 256 0 1 1 -512 0z"/></symbol>
@@ -88,8 +86,8 @@
             <p class="profile-name">welcome</p>
             <h1 class="profile-subtitle">Eriselda Goga</h1>
             <div class="profile-links">
-                <a href="https://scholar.google.com/citations?user=BaXtdscAAAAJ" aria-label="Research (Google Scholar)" title="Research (Google Scholar)">
-                    <svg class="icon" aria-hidden="true"><use href="#i-scholar"/></svg>
+                <a href="https://orcid.org/0009-0008-0601-7264" aria-label="ORCID" title="ORCID">
+                    <svg class="icon" aria-hidden="true"><use href="#i-orcid"/></svg>
                 </a>
                 <a href="https://www.linkedin.com/in/eriselda-goga/" aria-label="LinkedIn" title="LinkedIn">
                     <svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg>
@@ -103,26 +101,23 @@
             </div>
         </div>
 
-        <!-- The title closes its group and opens it again, and that is remembered. A mouse on a
-             button puts its note in the title's place; where nothing can point (a phone), one line under
-             the title says it (.about). -->
+        <!-- The deck: one group at a time, as cards, and a swipe, the wheel or an arrow brings the next
+             (bredliplaku.com/js/deck.js, shared by the two websites). A new card is one more <a>. A new
+             group is one more <section>, like this one: the arrows and the swipe come by themselves. -->
         <div class="button-groups">
-            <section class="button-set" data-group="teaching" aria-labelledby="teaching-title">
-            <h2 class="group-title" id="teaching-title"><button type="button" class="drawer-toggle" aria-expanded="true" aria-controls="teaching">Teaching<svg class="chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="M2 2 6 6 10 2"/></svg></button></h2>
-            <div class="drawer" id="teaching"><div><p class="about">Materials, timetable and quizzes</p><div class="button-group">
-                <a href="/teaching/">
-                    <div class="group-btn"><img class="site-icon" src="https://syllabase.al/favicon/favicon.svg" width="22" height="22" alt=""> Courses</div>
-                    <span class="note">Course materials and timetable</span>
-                </a>
-                <a href="/attendance/">
-                    <div class="group-btn"><img class="site-icon" src="https://bredliplaku.com/stando/favicon/favicon.svg" width="22" height="22" alt=""> Attendance</div>
-                    <span class="note">Attendance with a tap</span>
-                </a>
-                <a href="https://syllabase.al/exam/">
-                    <div class="group-btn"><img class="site-icon" src="https://syllabase.al/favicon/exam/favicon.svg" width="22" height="22" alt=""> Exams</div>
-                    <span class="note">Course exams and quizzes</span>
-                </a>
-            </div></div></div>
+            <section aria-labelledby="teaching-title">
+                <h2 class="group-title" id="teaching-title">Teaching</h2>
+                <div class="button-group">
+                    <a href="/teaching/">
+                        <div class="group-btn"><img class="site-icon" src="https://syllabase.al/favicon/favicon.svg" width="28" height="28" alt=""><span class="words">Syllabase <span class="note">Course materials</span></span></div>
+                    </a>
+                    <a href="/attendance/">
+                        <div class="group-btn"><img class="site-icon" src="https://bredliplaku.com/stando/favicon/favicon.svg" width="28" height="28" alt=""><span class="words">Stando <span class="note">Track your attendance</span></span></div>
+                    </a>
+                    <a href="https://syllabase.al/exam/">
+                        <div class="group-btn"><img class="site-icon" src="https://syllabase.al/favicon/exam/favicon.svg" width="28" height="28" alt=""><span class="words">Syllatest <span class="note">Exams, quizzes and results</span></span></div>
+                    </a>
+                </div>
             </section>
         </div>
     </main>

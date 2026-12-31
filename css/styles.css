@@ -314,7 +314,7 @@ body {
 @media (hover: hover) {
     .group-btn:hover {
         border-radius: 20px !important;
-        box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.25), 0 2px 5px rgba(0, 0, 0, 0.15);
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1), 0 0 7px rgba(0, 0, 0, 0.08);
         filter: brightness(1.03);
     }
 }
@@ -322,7 +322,7 @@ body {
 .group-btn:active {
     border-radius: 20px;
     transform: scale(0.97);
-    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.1);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16), 0 0 3px rgba(0, 0, 0, 0.06);
     filter: brightness(0.9);
 }
 
@@ -337,46 +337,183 @@ body {
     outline-offset: 2px;
 }
 
-/* === A GROUP ===
-   Its title is a button that closes it and opens it again (setupDrawers in js/scripts.js). */
-.button-set {
-    position: relative;
+/* === HOME PAGE ===
+   The layout and the deck are the same as on bredliplaku.com (its css/styles.css): change both. */
+/* The first view holds everything down to the cards, on a laptop and on a phone with
+   its bars open: whatever has air around it takes its share of --room, the height that
+   the window has over 640px, up to 180px. */
+:root {
+    --room: clamp(0px, 100vh - 640px, 180px);
 }
 
-.button-set .button-group {
-    width: min(100%, 420px);
-}
+@supports (height: 1svh) {
+    :root {
+        --room: clamp(0px, 100svh - 640px, 180px);
+    }
 
-.button-set .group-btn {
-    padding-inline: 4px;
-}
-
-/* A phone: as wide as their words, with the same air round each */
-@media (max-width: 600px) {
-    .button-set .button-group a {
-        flex-basis: auto;
+    /* A phone: what it has over 664px (an iPhone with its bars open), and what it has less */
+    @media (max-width: 699px) {
+        :root {
+            --room: clamp(0px, 100svh - 664px, 180px);
+            --less: clamp(0px, 664px - 100svh, 80px);
+        }
     }
 }
 
-/* The narrowest phones */
-@media (max-width: 345px) {
-    .button-set .group-btn {
-        gap: 5px;
-        font-size: 0.8em;
-    }
-}
-
-.home {
-    transition: padding-top 0.32s cubic-bezier(.3, .8, .3, 1);
+/* --line: there is no "Contact me" under the icons here, and its height goes to the sea, so that the
+   photo is as near to the top as on bredliplaku.com. */
+.page-wrapper.home {
+    --line: clamp(0px, 100vh - 563px, 38px);
+    padding-top: calc(26px + var(--room) * 0.078);
+    padding-bottom: calc(4px + var(--room) * 0.2 + var(--line));
 }
 
 .home .profile-section {
-    margin-bottom: 18px;
+    margin-bottom: calc(12px + var(--room) * 0.055);
 }
 
-.group-title,
-.note {
-    margin: 0;
+.home .profile-photo {
+    --size: calc(80px + var(--room) * 0.13);
+    width: var(--size);
+    height: var(--size);
+}
+
+/* The word is 4.3em wide: smaller where a phone has no room for it. The padding is for the
+   ends of the letters, which reach out of their line. */
+.home .profile-name {
+    font-size: min(calc(3.6em + var(--room) * 0.08), calc((100vw - 32px) / 4.4));
+    margin: calc(8px + var(--room) * 0.022 - 0.25em) -0.25em calc(13px + var(--room) * 0.06 - 0.25em);
+    padding: 0.25em;
+}
+
+.home ~ .footer {
+    padding-top: calc(2px + var(--room) * 0.1);
+    padding-bottom: calc(10px + var(--room) * 0.055);
+}
+
+.home ~ .footer .footer-tools {
+    margin-bottom: 6px;
+}
+
+/* It stands in the water, under the waves (js/sea.js) */
+.home ~ .footer .copyright {
+    position: relative;
+    top: 6px;
+}
+
+@media (max-width: 699px) {
+    .home ~ .footer {
+        touch-action: pan-y pinch-zoom;
+    }
+
+    .home ~ .footer .copyright {
+        top: 3px;
+    }
+}
+
+/* A phone: all of it in one view, from a window of about 590px, so that the page does not
+   scroll. The photo keeps some air over it (and room for its Christmas lights), and the sea
+   a place under the cards. */
+@media (max-width: 699px) {
+    .page-wrapper.home {
+        --line: clamp(0px, 100svh - 563px, 38px);
+        padding-top: calc(47px + var(--room) * 0.2 - var(--less, 0px) * 0.23);
+        padding-bottom: calc(2px + var(--line));
+    }
+
+    .home .profile-section {
+        margin-bottom: 6px;
+    }
+
+    .home .profile-photo {
+        --size: calc(76px + var(--room) * 0.08);
+    }
+
+    .home .profile-name {
+        font-size: min(calc(3.2em + var(--room) * 0.05), calc((100vw - 32px) / 4.4));
+        margin-top: calc(6px - 0.25em);
+        margin-bottom: calc(5px + var(--room) * 0.03 - 0.25em);
+    }
+
+    .home .profile-links {
+        margin-top: 0;
+    }
+
+    .home ~ .footer {
+        padding-top: calc(45px + var(--room) * 0.3 - var(--less, 0px) * 0.22);
+        padding-bottom: calc(9px + var(--room) * 0.02);
+    }
+}
+
+/* --- The deck: one group at a time ---
+   A window as high as three cards, and a swipe, the wheel or an arrow brings the next group. A
+   card on its way out stays at the top edge, under the one that comes over it, and gets smaller
+   and fainter there, as the notifications of an iPhone do; that, the arrows and the wheel are
+   bredliplaku.com/js/deck.js. The box reaches on over the sea, down to the end of the page
+   (--reach), so that a thumb can swipe there too. */
+:root {
+    --card: calc(52px - var(--less, 0px) * 0.08);
+    --between: 2px;
+    --arrow: 16px;              /* over the title */
+    --title: 29px;
+    --air: 14px;
+    --cards: calc(var(--card) * 3 + var(--between) * 2);
+    --deck: calc(var(--arrow) + var(--title) + var(--cards));
+}
+
+.home .button-groups {
+    position: relative;
+    display: block;
+    flex: none;
+    width: min(100% + 2 * var(--air), 420px + 2 * var(--air));
+    height: calc(var(--deck) + 24px + var(--reach, 0px)); /* 24px: the arrow under the cards */
+    margin: calc(2px + var(--room) * 0.1) calc(var(--air) * -1) calc(var(--reach, 0px) * -1);
+    padding: 0 var(--air);      /* what scrolls is cut off at its edge: room for a shadow */
+    overflow: hidden auto;
+    scroll-snap-type: y mandatory;
+    scroll-padding: var(--arrow) 0 calc(24px + var(--reach, 0px));
+    scrollbar-width: none;
+    touch-action: pan-y pinch-zoom;
+}
+
+.home .button-groups::-webkit-scrollbar {
+    display: none;
+}
+
+/* Not padding: what is sticky would keep off that too. */
+.home .button-groups::before,
+.home .button-groups::after {
+    content: "";
+    display: block;
+    height: var(--arrow);
+}
+
+.home .button-groups::after {
+    height: calc(24px + var(--reach, 0px));
+}
+
+/* What is not a card lets a click through to the sea. */
+.home ~ .footer,
+.button-groups > section {
+    pointer-events: none;
+}
+
+.home ~ .footer button,
+.button-groups > section a {
+    pointer-events: auto;
+}
+
+.button-groups > section {
+    position: relative;
+    min-height: calc(var(--title) + var(--cards));
+}
+
+/* The title stays while its cards go by, and leaves with the last one: that is the margin. */
+.home .group-title {
+    position: sticky;
+    top: var(--arrow);
+    height: var(--title);
+    margin: 0 0 var(--card);
     font-size: 0.8em;
     font-weight: 500;
     line-height: 1.5;
@@ -384,148 +521,272 @@ body {
     color: #6b6b6b;
 }
 
-.group-title {
-    margin-bottom: 10px; /* for the snow on the buttons */
-    transition: opacity 0.18s ease, margin 0.32s cubic-bezier(.3, .8, .3, 1);
+/* --- Its cards: a list joined into one, so that the first is round at the top and the last at the
+   bottom (all four corners are given: elsewhere a group is a row, round at its left and right).
+   Under the pointer, or a finger, a card is round by itself. --- */
+.home .button-group {
+    display: flex;
+    flex-flow: column nowrap;
+    gap: var(--between);
+    width: auto;
+    margin: calc(var(--card) * -1) 0 0;
 }
 
-.drawer-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin: -12px 0;
-    padding: 12px 18px;
-    border: 0;
-    border-radius: 20px;
-    background: none;
-    font: inherit;
-    color: inherit;
-    cursor: pointer;
+.home .button-group a {
+    position: sticky;
+    top: calc(var(--arrow) + var(--title));
+    flex: none;
     -webkit-tap-highlight-color: transparent;
 }
 
-.drawer-toggle:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: -8px;
+.home .group-btn {
+    --end: 20px;
+    display: flex;
+    justify-content: flex-start;
+    gap: 14px;
+    height: var(--card);
+    padding: 0 16px;
+    border-radius: 6px !important;
+    text-align: left;
+}
+
+.home .button-group a:first-child .group-btn {
+    border-radius: var(--end) var(--end) 6px 6px !important;
+}
+
+.home .button-group a:last-child .group-btn {
+    border-radius: 6px 6px var(--end) var(--end) !important;
+}
+
+.home .button-group a:only-child .group-btn {
+    border-radius: var(--end) !important;
+}
+
+.home .site-icon {
+    width: 28px;
+    height: 28px;
+    transition: transform 0.25s cubic-bezier(.4, 0, .2, 1);
+}
+
+.words {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.35;
+}
+
+.words .note {
+    display: block;
+    overflow: hidden;
+    font-size: min(0.86em, 3.4vw);
+    font-weight: 400;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #6b6b6b;
+    transition: color 0.2s ease;
+}
+
+/* Where it opens: here, or (slanted) in a new tab */
+.home .group-btn::after {
+    content: "";
+    flex: none;
+    width: 14px;
+    height: 14px;
+    background: currentColor;
+    -webkit-mask: var(--way) center / contain no-repeat;
+    mask: var(--way) center / contain no-repeat;
+    opacity: 0.3;
+    transition: opacity 0.2s ease, transform 0.25s cubic-bezier(.4, 0, .2, 1);
+}
+
+.home .button-group {
+    --way: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7h10M8 3l4 4-4 4'/%3E%3C/svg%3E");
+}
+
+.home .button-group a[target="_blank"] {
+    --way: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l8-8M4.5 3H11v6.5'/%3E%3C/svg%3E");
+}
+
+/* On a narrow phone the words get the room, so that no line is cut short */
+@media (max-width: 380px) {
+    .home .group-btn {
+        gap: 8px;
+        padding: 0 10px 0 11px;
+    }
+
+    .words .note {
+        font-size: min(0.86em, 3.25vw);
+    }
+}
+
+@media (max-width: 340px) {
+    .home .group-btn::after {
+        display: none;
+    }
+}
+
+/* --- Under the pointer, the keyboard and a finger --- */
+.home .button-group a:is(:focus-visible, :active) .group-btn {
+    border-radius: 20px !important;
+}
+
+.home .button-group a:is(:hover, :focus-visible) {
+    z-index: 1;                 /* its shadow and its ring lie on the next card, not under it */
+}
+
+.home .group-btn:active {
+    transform: scale(0.97);
+    filter: brightness(0.94);
+    box-shadow: none;
 }
 
 @media (hover: hover) {
-    .drawer-toggle:hover {
-        color: var(--primary-color);
+    .home .button-group a .group-btn:hover {
+        border-radius: 20px !important;
+    }
+
+    .home .group-btn:hover .site-icon {
+        transform: scale(1.1);
+    }
+
+    .home .group-btn:hover .note {
+        color: #444;
+    }
+
+    .home .group-btn:hover::after {
+        opacity: 0.85;
+        transform: translateX(2px);
+    }
+
+    .home a[target="_blank"] .group-btn:hover::after {
+        transform: translate(1.5px, -1.5px);
     }
 }
 
-.chevron {
-    width: 10px;
-    height: 7px;
+/* Where a swipe comes to rest */
+.deck-stop {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+
+.deck-stop.off {
+    scroll-snap-align: none;
+}
+
+/* The arrows: barely there, and only where there is more that way */
+.deck-arrows {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 0;
+    margin: calc(var(--arrow) * -1) 0 var(--arrow);
+}
+
+.deck-arrow {
+    position: absolute;
+    left: calc(50% - 32px);
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    color: #6b6b6b;
+    opacity: 0.45;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+    .deck-arrow:hover {
+        opacity: 0.9;
+    }
+}
+
+.deck-arrow.up {
+    top: -5px;
+}
+
+.deck-arrow.down {
+    top: var(--deck);
+}
+
+.deck-arrow svg {
+    width: 24px;
+    height: 8px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.8;
+    stroke-width: 2.2;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transform: rotate(180deg);
-    transition: transform 0.3s ease;
 }
 
-html:not(.js) .chevron {
-    display: none;
-}
-
-.drawer {
+.deck-arrow[hidden] {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 1fr;
-    transition: grid-template-rows 0.32s cubic-bezier(.3, .8, .3, 1), opacity 0.25s ease, visibility 0s;
-}
-
-.drawer > * {
-    min-height: 0;
-}
-
-/* The names of the closed ones stand on <html> before anything is drawn. */
-[data-closed~="teaching"] [data-group="teaching"] {
-    .drawer {
-        grid-template-rows: 0fr;
-        opacity: 0;
-        visibility: hidden;
-        transition-delay: 0s, 0s, 0.32s;
-    }
-
-    .drawer > * {
-        overflow: hidden;
-    }
-
-    .group-title {
-        margin-bottom: 0;
-    }
-
-    .chevron {
-        transform: none;
-    }
-}
-
-.at-once .drawer,
-.at-once .group-title {
-    transition: none !important;
-}
-
-/* What a button is: a mouse on it (or the keyboard) puts its note in the title's place. */
-.note {
-    position: absolute;
-    inset: 0 0 auto;
-    color: #333;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.18s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-    .button-set:has(a:hover) .group-title,
-    .button-set:not(:hover):has(a:focus-visible) .group-title {
-        opacity: 0;
+@media (prefers-reduced-motion: no-preference) {
+    .deck-arrow.down svg {
+        animation: nudge 1.5s ease-in-out 1.6s 3;
     }
 
-    .button-set a:hover .note,
-    .button-set:not(:hover) a:focus-visible .note {
-        opacity: 1;
-    }
-}
-
-/* A finger cannot point: there one quiet line under the title says what the buttons are. */
-.about {
-    display: none;
-}
-
-@media (hover: none), (pointer: coarse) {
-    .about {
-        display: block;
-        margin: 0 0 9px;
-        font-size: 0.75em;
-        line-height: 16px;
-        text-align: center;
-        text-wrap: balance;
-        color: #6b6b6b;
-    }
-
-    .group-title {
-        margin-bottom: 0;
+    @keyframes nudge {
+        50% {
+            transform: translateY(5px);
+        }
     }
 }
 
-/* === THE WAVE ===
-   js/waves.js, in the free space between the links and the footer: it says where that is */
-.waves {
+/* === THE SEA ===
+   js/sea.js, behind the page, down to its end. The gradient is the light over its horizon (--sky: how
+   far down that is). While a window changes its size the sea can be longer than the page for a
+   moment: no scrollbar for that (the page itself scrolls on <html>). */
+body:has(> .sea) {
+    overflow-y: hidden;
+}
+
+.sea {
     position: absolute;
     left: 0;
     z-index: 0;
-    width: 100%;
-    overflow: hidden;
     pointer-events: none;
+    background: radial-gradient(ellipse 58% 92% at 50% 100%, rgba(216, 27, 130, 0.09), rgba(63, 81, 181, 0.05) 52%, transparent) 0 0 / 100% var(--sky) no-repeat;
 }
 
-.waves canvas {
-    display: block;
-    width: 100%;
+html[data-theme="dark"] .sea {
+    background: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(140, 158, 255, 0.13), transparent) 0 calc(var(--sky) - 230px) / 100% 230px no-repeat;
+}
+
+@media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .sea {
+        background: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(140, 158, 255, 0.13), transparent) 0 calc(var(--sky) - 230px) / 100% 230px no-repeat;
+    }
+}
+
+/* The cat, in the boat (js/sea.js says where): its paws on the deck, and it turns with the boat */
+.cat-companion.on-boat {
+    --cc-size: 130px;
+    position: absolute;
+    right: auto;
+    bottom: auto;
+    translate: -50% calc(-100% + 4.7px);
+    transform: none;
+    transition: opacity 0.4s ease;
+}
+
+.on-boat .cat-companion-cat {
+    transform-origin: calc(50% + var(--keel, 0px)) calc(100% + 20px);
 }
 
 /* === FOOTER === */
@@ -629,10 +890,6 @@ html:not(.js) .chevron {
     .profile-section {
         margin-bottom: 34px;
     }
-
-    .home .profile-section {
-        margin-bottom: 12px;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -707,13 +964,13 @@ html[data-theme="dark"] .group-btn svg {
 
 @media (hover: hover) {
     html[data-theme="dark"] .group-btn:hover {
-        box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.2), 0 2px 5px rgba(0, 0, 0, 0.3);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.11), 0 0 7px rgba(0, 0, 0, 0.22);
         filter: brightness(1.1);
     }
 }
 
 html[data-theme="dark"] .group-btn:active {
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25), 0 1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 3px rgba(0, 0, 0, 0.15);
     filter: brightness(0.85);
 }
 
@@ -725,22 +982,19 @@ html[data-theme="dark"] .footer {
     color: var(--dark-text-muted);
 }
 
-html[data-theme="dark"] :is(.group-title, .about) {
+html[data-theme="dark"] .group-title {
     color: var(--dark-text-muted);
 }
 
-html[data-theme="dark"] .note {
-    color: var(--dark-text);
+html[data-theme="dark"] :is(.words .note, .deck-arrow) {
+    color: var(--dark-text-muted);
 }
 
 @media (hover: hover) {
-    html[data-theme="dark"] .drawer-toggle:hover {
-        color: var(--dark-accent);
+    html[data-theme="dark"] .home .group-btn:hover .note {
+        color: var(--dark-text);
     }
 }
-
-
-
 
 /* ============================== */
 /*    DARK THEME — AUTO (SYSTEM)  */
@@ -805,13 +1059,13 @@ html[data-theme="dark"] .note {
 
     @media (hover: hover) {
         html:not([data-theme="light"]) .group-btn:hover {
-            box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.2), 0 2px 5px rgba(0, 0, 0, 0.3);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.11), 0 0 7px rgba(0, 0, 0, 0.22);
             filter: brightness(1.1);
         }
     }
 
     html:not([data-theme="light"]) .group-btn:active {
-        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25), 0 1px 2px rgba(0, 0, 0, 0.2);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 3px rgba(0, 0, 0, 0.15);
         filter: brightness(0.85);
     }
 
@@ -823,21 +1077,19 @@ html[data-theme="dark"] .note {
         color: var(--dark-text-muted);
     }
 
-    html:not([data-theme="light"]) :is(.group-title, .about) {
+    html:not([data-theme="light"]) .group-title {
         color: var(--dark-text-muted);
     }
 
-    html:not([data-theme="light"]) .note {
-        color: var(--dark-text);
+    html:not([data-theme="light"]) :is(.words .note, .deck-arrow) {
+        color: var(--dark-text-muted);
     }
 
     @media (hover: hover) {
-        html:not([data-theme="light"]) .drawer-toggle:hover {
-            color: var(--dark-accent);
+        html:not([data-theme="light"]) .home .group-btn:hover .note {
+            color: var(--dark-text);
         }
     }
-
-
 
 }
 

@@ -20,7 +20,7 @@ Feel free to reach out or explore my academic work through the links below:
 
 - **Email:** [egoga@epoka.edu.al](mailto:egoga@epoka.edu.al)
 - **LinkedIn:** [Eriselda Goga](https://www.linkedin.com/in/eriselda-goga/)
-- **Research:** [Google Scholar](https://scholar.google.com/citations?user=BaXtdscAAAAJ)
+- **Research:** [Google Scholar](https://scholar.google.com/citations?user=BaXtdscAAAAJ) and [ORCID](https://orcid.org/0009-0008-0601-7264)
 
 ---
 
